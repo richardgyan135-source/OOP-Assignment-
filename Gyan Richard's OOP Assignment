@@ -1,0 +1,319 @@
+# ==============================================================================
+# THE ULTIMATE PYTHON SPECIAL (DUNDER) METHODS CHEAT SHEET WITH USAGE NOTES
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. Constructor: __init__()
+# ------------------------------------------------------------------------------
+class Book:
+    # METHOD EXPLANATION:
+    # The __init__ method is a constructor. It is automatically called right after 
+    # a new object is created in memory. Its primary purpose is to initialize the 
+    # object's attributes (its state) using the arguments passed during instantiation.
+    #
+    # HOW IT IS USED IN THE EXAMPLE:
+    # When you call `Book("1984", "George Orwell")`, Python creates the object and 
+    # automatically passes "1984" and "George Orwell" into `__init__` as `title` 
+    # and `author`. This attaches those values permanently to that specific book.
+    def __init__(self, title, author):
+        self.title = title       # Sets the 'title' attribute for the instance
+        self.author = author     # Sets the 'author' attribute for the instance
+
+# Usage Example
+my_book = Book("1984", "George Orwell")
+print(my_book.title)  # Output: 1984
+
+
+# ------------------------------------------------------------------------------
+# 2. String Representation: __str__() and __repr__()
+# ------------------------------------------------------------------------------
+class BookWithStr:
+    # METHOD EXPLANATION:
+    # __str__() and __repr__() control how an object looks when turned into a string.
+    # - __str__() is built for end-users. It returns a clean, readable text representation.
+    # - __repr__() is built for developers. It returns an unambiguous text string showing 
+    #   the exact code needed to recreate the object.
+    #
+    # HOW IT IS USED IN THE EXAMPLE:
+    # - Calling `str(my_book_str)` or `print(my_book_str)` automatically triggers 
+    #   `__str__()` to show a clean presentation format to a user.
+    # - Calling `repr(my_book_str)` triggers `__repr__()`, which is useful during debugging 
+    #   to see exactly what type of object and data you are working with.
+    def __init__(self, title, author):
+        self.title = title
+        self.author = author
+
+    def __str__(self):
+        return f"'{self.title}' by {self.author}"
+
+    def __repr__(self):
+        return f"BookWithStr('{self.title}', '{self.author}')"
+
+# Usage Example
+my_book_str = BookWithStr("1984", "George Orwell")
+print(str(my_book_str))   # Output: '1984' by George Orwell
+print(repr(my_book_str))  # Output: BookWithStr('1984', 'George Orwell')
+
+
+# ------------------------------------------------------------------------------
+# 3. Length: __len__()
+# ------------------------------------------------------------------------------
+class Shelf:
+    # METHOD EXPLANATION:
+    # The __len__ method allows you to use Python's built-in len() function on your 
+    # custom objects. It must return a non-negative integer.
+    #
+    # HOW IT IS USED IN THE EXAMPLE:
+    # Instead of writing a clunky method name like `my_shelf.get_total_items()`, 
+    # implementing `__len__` lets you pass the object directly into standard Python 
+    # syntax: `len(my_shelf)`. Python looks inside the class, sees `__len__`, and 
+    # runs it.
+    def __init__(self, items):
+        self.items = items  # Expects a list of items
+
+    def __len__(self):
+        return len(self.items)
+
+# Usage Example
+my_shelf = Shelf(["Book1", "Book2", "Book3"])
+print(len(my_shelf))  # Output: 3
+
+
+# ------------------------------------------------------------------------------
+# 4. Equality: __eq__()
+# ------------------------------------------------------------------------------
+class Box:
+    # METHOD EXPLANATION:
+    # By default, `==` checks if two variables point to the exact same memory address. 
+    # Implementing `__eq__` lets you compare the actual contents or properties instead.
+    #
+    # HOW IT IS USED IN THE EXAMPLE:
+    # `box1` and `box2` are two completely distinct objects in memory. However, when 
+    # you run `box1 == box2`, Python intercepts the `==` operator and evaluates 
+    # `box1.__eq__(box2)`. Because their `size` values match, it returns `True`.
+    def __init__(self, size):
+        self.size = size
+
+    def __eq__(self, other):
+        if isinstance(other, Box):
+            return self.size == other.size
+        return False
+
+# Usage Example
+box1 = Box(10)
+box2 = Box(10)
+print(box1 == box2)  # Output: True
+
+
+# ------------------------------------------------------------------------------
+# 5. Operator Overloading: __add__(), __sub__(), __mul__()
+# ------------------------------------------------------------------------------
+class Vector:
+    # METHOD EXPLANATION:
+    # Operator overloading allows your custom classes to respond to mathematical 
+    # operators like +, -, and *.
+    #
+    # HOW IT IS USED IN THE EXAMPLE:
+    # - Writing `v1 + v2` tells Python to run `v1.__add__(v2)`, returning a brand new Vector.
+    # - Writing `v1 - v2` tells Python to run `v1.__sub__(v2)`.
+    # - Writing `v1 * 3` tells Python to run `v1.__mul__(3)`, scaling the coordinate values.
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __add__(self, other):
+        return Vector(self.x + other.x, self.y + other.y)
+
+    def __sub__(self, other):
+        return Vector(self.x - other.x, self.y - other.y)
+
+    def __mul__(self, scalar):
+        return Vector(self.x * scalar, self.y * scalar)
+
+    def __repr__(self):
+        return f"Vector({self.x}, {self.y})"
+
+# Usage Example
+v1 = Vector(2, 4)
+v2 = Vector(1, 3)
+print(v1 + v2)  # Output: Vector(3, 7)
+print(v1 - v2)  # Output: Vector(1, 1)
+print(v1 * 3)   # Output: Vector(6, 12)
+
+
+# ------------------------------------------------------------------------------
+# 6. Item Access: __getitem__()
+# ------------------------------------------------------------------------------
+class CustomList:
+    # METHOD EXPLANATION:
+    # Implementing __getitem__ gives your custom object bracket-indexing capabilities 
+    # (e.g., obj[index] or obj[key]), mimicking lists or dictionaries.
+    #
+    # HOW IT IS USED IN THE EXAMPLE:
+    # When you call `my_list[1]`, Python automatically translates this request into 
+    # `my_list.__getitem__(1)`. The method reads index `1` from the internal 
+    # `self.elements` list and returns "Banana".
+    def __init__(self, elements):
+        self.elements = elements
+
+    def __getitem__(self, index):
+        return self.elements[index]
+
+# Usage Example
+my_list = CustomList(["Apple", "Banana", "Cherry"])
+print(my_list[1])  # Output: Banana
+
+
+# ------------------------------------------------------------------------------
+# 7. Item Assignment: __setitem__()
+# ------------------------------------------------------------------------------
+class ModifiableList:
+    # METHOD EXPLANATION:
+    # While __getitem__ reads a value, __setitem__ lets you change or insert a 
+    # value using square brackets (e.g., obj[index] = value).
+    #
+    # HOW IT IS USED IN THE EXAMPLE:
+    # When you execute `my_mod_list[1] = "Blueberry"`, Python sees the assignment 
+    # to a bracket index and runs `my_mod_list.__setitem__(1, "Blueberry")`, 
+    # overwriting "Banana" with "Blueberry".
+    def __init__(self, elements):
+        self.elements = elements
+
+    def __setitem__(self, index, value):
+        self.elements[index] = value
+
+# Usage Example
+my_mod_list = ModifiableList(["Apple", "Banana", "Cherry"])
+my_mod_list[1] = "Blueberry"
+print(my_mod_list.elements)  # Output: ['Apple', 'Blueberry', 'Cherry']
+
+
+# ------------------------------------------------------------------------------
+# 8. Membership Testing: __contains__()
+# ------------------------------------------------------------------------------
+class Team:
+    # METHOD EXPLANATION:
+    # The __contains__ method tells Python how to handle the 'in' operator. 
+    #
+    # HOW IT IS USED IN THE EXAMPLE:
+    # When you call `"Alice" in my_team`, Python processes it as 
+    # `my_team.__contains__("Alice")`. The method searches the list and returns 
+    # `True`. When checking for `"David"`, it returns `False`.
+    def __init__(self, players):
+        self.players = players
+
+    def __contains__(self, player_name):
+        return player_name in self.players
+
+# Usage Example
+my_team = Team(["Alice", "Bob", "Charlie"])
+print("Alice" in my_team)  # Output: True
+print("David" in my_team)  # Output: False
+
+
+# ------------------------------------------------------------------------------
+# 9. Callable Objects: __call__()
+# ------------------------------------------------------------------------------
+class Multiplier:
+    # METHOD EXPLANATION:
+    # The __call__ method turns an instance of a class into something that behaves 
+    # exactly like a regular function.
+    #
+    # HOW IT IS USED IN THE EXAMPLE:
+    # First, `triple = Multiplier(3)` creates an instance. Then, instead of calling 
+    # a method on it (like `triple.multiply(5)`), you can invoke the object directly 
+    # using parentheses: `triple(5)`. This calls `__call__(5)` and returns `15`.
+    def __init__(self, factor):
+        self.factor = factor
+
+    def __call__(self, value):
+        return value * self.factor
+
+# Usage Example
+triple = Multiplier(3)
+print(triple(5))  # Output: 15
+
+
+# ------------------------------------------------------------------------------
+# 10. Iteration Support: __iter__() and __next__()
+# ------------------------------------------------------------------------------
+class Countdown:
+    # METHOD EXPLANATION:
+    # Together, these two methods implement the Iterator Protocol, making your object 
+    # compatible with 'for' loops.
+    # - __iter__() initializes and returns the iterator.
+    # - __next__() returns the next element step-by-step and raises `StopIteration` 
+    #   to break the loop when empty.
+    #
+    # HOW IT IS USED IN THE EXAMPLE:
+    # When the `for num in Countdown(3):` loop starts, Python calls `__iter__()`. 
+    # On every cycle of the loop, it calls `__next__()` to get the next number. 
+    # Once it hits `0`, `StopIteration` triggers and the loop stops cleanly.
+    def __init__(self, start):
+        self.current = start
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.current <= 0:
+            raise StopIteration
+        self.current -= 1
+        return self.current + 1
+
+# Usage Example
+for num in Countdown(3):
+    print(num)
+# Output:
+# 3
+# 2
+# 1
+
+
+# ------------------------------------------------------------------------------
+# 11. Boolean Evaluation: __bool__()
+# ------------------------------------------------------------------------------
+class Account:
+    # METHOD EXPLANATION:
+    # The __bool__ method dictates how an object evaluates to Truthy or Falsy when 
+    # checked inside conditional 'if' statements.
+    #
+    # HOW IT IS USED IN THE EXAMPLE:
+    # When you check `if not acc2:`, Python checks the boolean truth value of `acc2` 
+    # by executing `acc2.__bool__()`. Since the balance is `0`, it returns `False`, 
+    # making `not acc2` evaluate to `True`, which fires the print statement.
+    def __init__(self, balance):
+        self.balance = balance
+
+    def __bool__(self):
+        return self.balance > 0
+
+# Usage Example
+acc1 = Account(100)
+acc2 = Account(0)
+print(bool(acc1))  # Output: True
+if not acc2:
+    print("Account has no funds!")  # Output gets printed
+
+
+# ------------------------------------------------------------------------------
+# 12. Destructor: __del__()
+# ------------------------------------------------------------------------------
+class DatabaseConnection:
+    # METHOD EXPLANATION:
+    # The __del__ method serves as a destructor. It is called automatically right 
+    # before an object is permanently deleted from memory.
+    #
+    # HOW IT IS USED IN THE EXAMPLE:
+    # When you manually type `del conn`, you explicitly destroy the object reference. 
+    # Python immediately runs `__del__()` right before purging it from memory, 
+    # allowing it to print "Connection closed safely."
+    def __init__(self):
+        print("Connection opened.")
+
+    def __del__(self):
+        print("Connection closed safely.")
+
+# Usage Example
+conn = DatabaseConnection()  # Output: Connection opened.
+del conn                     # Output: Connection closed safely.
